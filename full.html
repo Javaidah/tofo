@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>AIzy — Real UPI Payment | Email Login</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{background:#0f0e17;color:#e0e0ff;font-family:'Segoe UI',system-ui}
+    nav{display:flex;justify-content:space-between;padding:16px 40px;background:#0f0e17;border-bottom:1px solid #2a2a4a;flex-wrap:wrap}
+    .logo{font-size:1.5rem;font-weight:bold;color:#6c63ff;cursor:pointer}
+    .logo span{color:#ff6584}
+    .nav-links{display:flex;gap:28px}
+    .nav-links a{color:#8888aa;cursor:pointer;text-decoration:none}
+    .btn{padding:8px 20px;border-radius:40px;border:none;font-weight:600;cursor:pointer}
+    .btn-primary{background:#6c63ff;color:white}
+    .btn-outline{background:transparent;border:1px solid #6c63ff;color:#6c63ff}
+    .btn-green{background:#00c896;color:black}
+    .hero{text-align:center;padding:70px 20px;background:radial-gradient(ellipse at 50% 0%,rgba(108,99,255,0.2),transparent 70%)}
+    .hero h1{font-size:2.5rem}
+    .hero h1 span{background:linear-gradient(135deg,#6c63ff,#ff6584);-webkit-background-clip:text;background-clip:text;color:transparent}
+    section{max-width:1200px;margin:auto;padding:48px 24px}
+    .gigs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px}
+    .gig-card{background:#1a1a2e;border-radius:20px;padding:16px;border:1px solid #2a2a4a;transition:0.2s}
+    .gig-card:hover{transform:translateY(-5px);border-color:#6c63ff}
+    .gig-img{font-size:3rem;text-align:center;margin-bottom:12px}
+    .gig-price{color:#00c896;font-weight:bold}
+    .featured-badge{background:gold;color:black;padding:2px 8px;border-radius:20px;font-size:0.7rem;margin-left:8px}
+    .ad-container{background:#16213e;border:1px dashed #6c63ff;border-radius:20px;padding:12px;margin:20px auto;text-align:center}
+    .toast{position:fixed;bottom:30px;right:30px;background:#00c896;color:black;padding:12px 24px;border-radius:60px;display:none;z-index:1000}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);justify-content:center;align-items:center;z-index:1001}
+    .modal{background:#1a1a2e;border-radius:24px;padding:24px;max-width:500px;width:90%;text-align:center}
+    .page{display:none}
+    .page.active{display:block}
+    input,textarea{background:#1a1a2e;border:1px solid #2a2a4a;color:white;border-radius:40px;padding:10px;width:100%;margin-bottom:12px}
+    .chat-container{display:flex;gap:20px;background:#1a1a2e;border-radius:24px;min-height:500px}
+    .chat-sidebar{width:280px;background:#16213e;border-radius:24px;overflow-y:auto}
+    .chat-conversation{flex:1;display:flex;flex-direction:column}
+    .chat-messages{flex:1;padding:16px;overflow-y:auto;height:350px}
+    .message-bubble{background:#16213e;padding:8px 12px;border-radius:16px;margin-bottom:8px;max-width:70%}
+    .message-bubble.outgoing{background:#6c63ff;margin-left:auto}
+    .chat-input-area{display:flex;gap:8px;padding:16px;border-top:1px solid #2a2a4a}
+    .conversation-item{padding:12px;border-bottom:1px solid #2a2a4a;cursor:pointer}
+    .ai-badge{background:linear-gradient(135deg,#6c63ff,#ff6584);padding:2px 8px;border-radius:20px;font-size:0.7rem;margin-left:8px}
+    .visitor-counter{background:#16213e;display:inline-block;padding:4px 12px;border-radius:40px;margin-top:10px}
+    footer{text-align:center;padding:30px;border-top:1px solid #2a2a4a}
+    .back-arrow{position:fixed;bottom:20px;left:20px;background:#6c63ff;color:white;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;cursor:pointer;box-shadow:0 4px 15px rgba(108,99,255,0.4);z-index:999;transition:0.2s;border:none}
+    .back-arrow:hover{transform:scale(1.1);background:#5a52d5}
+    .scroll-top{position:fixed;bottom:20px;right:20px;background:#6c63ff;color:white;width:45px;height:45px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;cursor:pointer;box-shadow:0 4px 15px rgba(108,99,255,0.4);z-index:999;transition:0.2s;border:none}
+    .scroll-top:hover{transform:scale(1.1);background:#5a52d5}
+    .profile-info{background:#16213e;border-radius:24px;padding:24px;margin-bottom:20px}
+    .admin-dashboard{background:#16213e;border-radius:24px;padding:24px;margin-top:20px}
+    .admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-bottom:20px}
+    .stat-card{background:#1a1a2e;padding:16px;border-radius:16px;text-align:center}
+    .referral-code{background:#1a1a2e;padding:10px;border-radius:40px;font-family:monospace;margin:10px 0}
+    .qr-code{background:white;padding:15px;border-radius:20px;display:inline-block;margin:15px 0}
+    .upi-id-text{background:#0f0e17;padding:10px;border-radius:40px;font-family:monospace;margin:10px 0}
+    .error-msg{color:#ff6584;font-size:0.75rem;margin-top:-8px;margin-bottom:12px;text-align:left;display:none}
+    .input-error{border-color:#ff6584 !important}
+    @media(max-width:700px){.nav-links{display:none}.chat-container{flex-direction:column}.scroll-top{bottom:15px;right:15px;width:40px;height:40px;font-size:1.2rem}}
+  </style>
+</head>
+<body>
+
+<div class="back-arrow" id="backArrow" onclick="goBack()" style="display: none;">←</div>
+<div class="scroll-top" id="scrollTopBtn" onclick="scrollToTop()" style="display: none;">↑</div>
+
+<nav>
+  <div class="logo" onclick="showPage('home')">AI<span>zy</span></div>
+  <div class="nav-links">
+    <a onclick="showPage('browse')">Browse Gigs</a>
+    <a onclick="showPage('post')">Post a Job</a>
+    <a onclick="showPage('earn')">Earnings</a>
+    <a onclick="showPage('messages')">Messages</a>
+    <a onclick="showPage('profile')">Profile</a>
+    <a onclick="showPage('admin')" id="adminLink" style="display:none;">Admin</a>
+  </div>
+  <div id="navAuth"><button class="btn-outline" onclick="openAuthModal()">Login</button></div>
+</nav>
+
+<div class="ad-container">🤖 AIzy – Real UPI Payment | Email Login | Refer & Earn ₹50</div>
+
+<div id="homePage" class="page active">
+  <div class="hero">
+    <h1>India's #1 <span>AIzy</span> Freelance Marketplace</h1>
+    <p>AI writes descriptions, replies to chats, matches gigs – you just relax 💸</p>
+    <button class="btn-primary" onclick="showPage('browse')">Explore AI Gigs</button>
+    <button class="btn-outline" onclick="showPage('post')">Post a Job (AI helps)</button>
+  </div>
+  <section><h2>🔥 AI Categories</h2><div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px"><span style="background:#1a1a2e;padding:8px 20px;border-radius:40px">🎨 Logo</span><span style="background:#1a1a2e;padding:8px 20px;border-radius:40px">✍️ Content</span><span style="background:#1a1a2e;padding:8px 20px;border-radius:40px">💻 Web Dev</span><span style="background:#1a1a2e;padding:8px 20px;border-radius:40px">🎬 Video</span><span style="background:#1a1a2e;padding:8px 20px;border-radius:40px">🎙️ Voice</span><span style="background:#1a1a2e;padding:8px 20px;border-radius:40px">🤖 Chatbot</span></div></section>
+</div>
+
+<div id="browsePage" class="page">
+  <section><h2>AI-Recommended Gigs 🤖</h2><input id="searchInput" placeholder="Search gigs..."><div class="gigs-grid" id="gigsGrid"></div>
+  <div class="ad-container">🚀 Get your gig Featured for ₹199 – <button class="btn-primary" onclick="promoteFeatured()">Promote Now</button></div>
+</div>
+
+<div id="postPage" class="page">
+  <section><h2>Post a Job – AI Writes Description 📝</h2><div style="background:#16213e;border-radius:24px;padding:24px"><input id="jobTitle" placeholder="Job Title"><textarea id="jobDesc" rows="4" placeholder="Describe your project..."></textarea><input id="jobBudget" placeholder="Budget (₹)"><button class="btn-primary" onclick="postJob()">Post Job</button><button class="btn-outline" onclick="aiGenerateDescription()">🤖 AI Generate</button></div>
+  <div class="ad-container" style="margin-top:20px">✨ Unlimited job posts – Subscribe ₹499/month <button class="btn-primary" onclick="subscribePlan()">Subscribe Now</button></div>
+</div>
+
+<div id="earnPage" class="page"><section><h2>My Earnings 💰</h2><div style="background:#1a1a2e;border-radius:24px;padding:24px"><p>Total Earned: <strong id="totalEarnedDisplay">₹0</strong></p><p>Wallet Balance: <strong id="walletBalance">₹0</strong></p><button class="btn-green" onclick="withdrawFunds()">💸 Withdraw to Bank</button></div></section></div>
+
+<div id="messagesPage" class="page"><section><h2>AI-Powered Chat 🤖</h2><div class="chat-container"><div class="chat-sidebar"><div style="padding:12px;font-weight:bold">Chats</div><div id="conversationList"></div></div><div class="chat-conversation"><div class="chat-conversation-header" id="chatHeader">Select a chat</div><div class="chat-messages" id="chatMessages"></div><div class="chat-input-area"><input id="messageInput" placeholder="Type a message..."><button class="btn-primary" onclick="sendMessage()">Send</button></div></div></div></section></div>
+
+<div id="profilePage" class="page">
+  <section><h2>My Profile 👤</h2>
+    <div class="profile-info"><p><strong>Name:</strong> <span id="profileName">User</span></p><p><strong>Email:</strong> <span id="profileEmail">-</span></p><p><strong>Member since:</strong> <span id="profileSince">Today</span></p><p><strong>Subscription:</strong> <span id="subscriptionStatus">None</span></p><button class="btn-outline" onclick="editProfile()">Edit Profile</button></div>
+    <div style="background:#16213e;border-radius:16px;padding:16px"><h3>🎁 Refer & Earn ₹50</h3><div class="referral-code" id="referralCodeDisplay">Loading...</div><button class="btn-green" onclick="copyReferralCode()">📋 Copy Code</button><button class="btn-primary" onclick="shareWhatsApp()">📱 Share on WhatsApp</button></div>
+  </section>
+</div>
+
+<div id="adminPage" class="page">
+  <section><h2>Admin Dashboard 👑</h2>
+    <div class="admin-dashboard">
+      <div class="admin-stats"><div class="stat-card">Total Users<br><span id="totalUsers">0</span></div><div class="stat-card">Total Orders<br><span id="totalOrders">0</span></div><div class="stat-card">Total Revenue<br><span id="totalRevenue">₹0</span></div><div class="stat-card">Active Subs<br><span id="activeSubs">0</span></div></div>
+      <h3>Recent Transactions</h3>
+      <div id="transactionsList"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Email/Password Login Modal with error messages -->
+<div id="authModal" class="modal-overlay">
+  <div class="modal">
+    <button onclick="closeModal()" style="float:right;background:none;border:none;color:white;font-size:20px">✕</button>
+    <h3>Login / Sign Up</h3>
+    <div style="display:flex; gap:8px; margin-bottom:16px;">
+      <button class="btn-primary" id="loginTabBtn" onclick="switchAuthTab('login')" style="flex:1">Login</button>
+      <button class="btn-outline" id="signupTabBtn" onclick="switchAuthTab('signup')" style="flex:1">Sign Up</button>
+    </div>
+    
+    <!-- Login Panel -->
+    <div id="loginPanel">
+      <input type="email" id="loginEmail" placeholder="Email address" autocomplete="email">
+      <div id="loginEmailError" class="error-msg"></div>
+      <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password">
+      <div id="loginPasswordError" class="error-msg"></div>
+      <button class="btn-primary" onclick="doLogin()" style="width:100%">Login</button>
+    </div>
+    
+    <!-- Signup Panel -->
+    <div id="signupPanel" style="display:none;">
+      <input type="text" id="signupName" placeholder="Full Name">
+      <div id="signupNameError" class="error-msg"></div>
+      <input type="email" id="signupEmail" placeholder="Email address">
+      <div id="signupEmailError" class="error-msg"></div>
+      <input type="password" id="signupPassword" placeholder="Password (min 6 chars)">
+      <div id="signupPasswordError" class="error-msg"></div>
+      <input id="signupRefCode" placeholder="Referral Code (optional)">
+      <div id="signupRefError" class="error-msg"></div>
+      <button class="btn-primary" onclick="doSignup()" style="width:100%">Create Account</button>
+    </div>
+    <p style="font-size:12px; margin-top:12px;">Demo: Use any email/password. For admin, use admin@aizy.com / admin123</p>
+  </div>
+</div>
+
+<!-- Payment Modal with QR Code and UPI Intent -->
+<div id="paymentModal" class="modal-overlay">
+  <div class="modal">
+    <button onclick="closePaymentModal()" style="float:right;background:none;border:none;color:white;font-size:20px">✕</button>
+    <h3>💳 Complete Payment (Real UPI)</h3>
+    <p>Scan QR code using any UPI app (PhonePe/GPay/Paytm/BHIM) or click below to pay.</p>
+    <div class="qr-code">
+      <img id="qrCodeImage" src="" alt="UPI QR Code" width="200" height="200">
+    </div>
+    <div class="upi-id-text">UPI ID: <strong>9596704236-2@ybl</strong></div>
+    <button class="btn-primary" onclick="openUpiApp()" style="margin:8px">📱 Open UPI App</button>
+    <button class="btn-green" onclick="confirmPaymentAfterScan()">✅ I have made the payment</button>
+    <p style="font-size:12px; margin-top:12px;">After payment, click above button to confirm your order.</p>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<footer><p>AIzy — Real UPI Payment Marketplace | Pay via QR Code or UPI Intent</p><div class="visitor-counter">👥 Total Visitors: <span id="visitorCount">Loading...</span></div></footer>
+
+<script>
+  // ---------- REAL UPI CONFIGURATION ----------
+  const UPI_ID = "9596704236-2@ybl";
+  const UPI_NAME = "AIzy Marketplace";
+  
+  function getQrCodeUrl(upiId, amount = null, note = "") {
+    let base = `https://upiqr.in/api/qr?name=${encodeURIComponent(UPI_NAME)}&vpa=${upiId}`;
+    if (amount) base += `&amount=${amount}`;
+    if (note) base += `&note=${encodeURIComponent(note)}`;
+    return base;
+  }
+  
+  // ---------- STORAGE ----------
+  let loggedInUser = null;
+  let users = JSON.parse(localStorage.getItem("aizy_users") || "[]");
+  let gigs = [
+    {id:1, emoji:"🎨", title:"AI Logo Design", price:499, seller:"AIzy Rahul", sellerId:"rahul", featured:false},
+    {id:2, emoji:"✍️", title:"AI Blog Writing", price:299, seller:"AIzy Priya", sellerId:"priya", featured:true},
+    {id:3, emoji:"💻", title:"AI React Website", price:1999, seller:"AIzy Amit", sellerId:"amit", featured:false},
+    {id:4, emoji:"🎬", title:"AI Video Editing", price:599, seller:"AIzy Sneha", sellerId:"sneha", featured:false},
+    {id:5, emoji:"🎙️", title:"AI Voiceover", price:249, seller:"AIzy Arjun", sellerId:"arjun", featured:false},
+    {id:6, emoji:"🤖", title:"AI Chatbot", price:2499, seller:"AIzy Neha", sellerId:"neha", featured:false},
+    {id:7, emoji:"🔍", title:"AI SEO Audit", price:1299, seller:"AIzy Kiran", sellerId:"kiran", featured:false},
+    {id:8, emoji:"📄", title:"AI Resume Builder", price:399, seller:"AIzy Rohan", sellerId:"rohan", featured:false},
+    {id:9, emoji:"💻", title:"AI Code Review", price:799, seller:"AIzy Meera", sellerId:"meera", featured:false},
+    {id:10, emoji:"📊", title:"AI Data Analysis", price:999, seller:"AIzy Vikram", sellerId:"vikram", featured:false},
+    {id:11, emoji:"🖼️", title:"AI Image Generation", price:349, seller:"AIzy Anjali", sellerId:"anjali", featured:false},
+    {id:12, emoji:"📝", title:"AI Copywriting", price:449, seller:"AIzy Karan", sellerId:"karan", featured:false}
+  ];
+  let orders = JSON.parse(localStorage.getItem("aizy_orders") || "[]");
+  let chats = JSON.parse(localStorage.getItem("aizy_chats") || "{}");
+  let currentChat = null;
+  let transactions = JSON.parse(localStorage.getItem("aizy_transactions") || "[]");
+  let subscriptions = JSON.parse(localStorage.getItem("aizy_subscriptions") || "{}");
+  let pageHistory = ['home'];
+  let pendingGig = null;
+  
+  // Helper functions
+  function showToast(msg) { let t = document.getElementById("toast"); t.innerText = msg; t.style.display = "block"; setTimeout(() => t.style.display = "none", 3000); }
+  function closeModal() { document.getElementById("authModal").style.display = "none"; }
+  function openAuthModal() { 
+    document.getElementById("authModal").style.display = "flex";
+    switchAuthTab('login');
+    clearLoginErrors();
+    clearSignupErrors();
+  }
+  
+  function clearLoginErrors() {
+    ['loginEmail', 'loginPassword'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.classList.remove('input-error');
+      const errDiv = document.getElementById(id + 'Error');
+      if(errDiv) { errDiv.innerText = ''; errDiv.style.display = 'none'; }
+    });
+  }
+  
+  function clearSignupErrors() {
+    ['signupName', 'signupEmail', 'signupPassword', 'signupRefCode'].forEach(id => {
+      const el = document.getElementById(id);
+      if(el) el.classList.remove('input-error');
+      const errDiv = document.getElementById(id + 'Error');
+      if(errDiv) { errDiv.innerText = ''; errDiv.style.display = 'none'; }
+    });
+  }
+  
+  function showFieldError(fieldId, message) {
+    const inputEl = document.getElementById(fieldId);
+    if(inputEl) inputEl.classList.add('input-error');
+    const errDiv = document.getElementById(fieldId + 'Error');
+    if(errDiv) {
+      errDiv.innerText = message;
+      errDiv.style.display = 'block';
+    }
+  }
+  
+  function validateEmail(email) {
+    return /^[^\s@]+@([^\s@.,]+\.)+[^\s@.,]{2,}$/.test(email);
+  }
+  
+  function switchAuthTab(tab) {
+    const loginPanel = document.getElementById("loginPanel");
+    const signupPanel = document.getElementById("signupPanel");
+    const loginBtn = document.getElementById("loginTabBtn");
+    const signupBtn = document.getElementById("signupTabBtn");
+    clearLoginErrors();
+    clearSignupErrors();
+    if (tab === 'login') {
+      loginPanel.style.display = "block";
+      signupPanel.style.display = "none";
+      loginBtn.className = "btn-primary";
+      signupBtn.className = "btn-outline";
+    } else {
+      loginPanel.style.display = "none";
+      signupPanel.style.display = "block";
+      signupBtn.className = "btn-primary";
+      loginBtn.className = "btn-outline";
+    }
+  }
+  
+  function doLogin() {
+    clearLoginErrors();
+    let email = document.getElementById("loginEmail").value.trim();
+    let password = document.getElementById("loginPassword").value.trim();
+    let hasError = false;
+    if (!email) {
+      showFieldError('loginEmail', 'Email is required');
+      hasError = true;
+    } else if (!validateEmail(email)) {
+      showFieldError('loginEmail', 'Enter a valid email (e.g., name@example.com)');
+      hasError = true;
+    }
+    if (!password) {
+      showFieldError('loginPassword', 'Password is required');
+      hasError = true;
+    }
+    if (hasError) return;
+    
+    let user = users.find(u => u.email === email && u.password === password);
+    if (user) {
+      loggedInUser = user;
+      localStorage.setItem("aizy_user", JSON.stringify(loggedInUser));
+      closeModal();
+      updateNav();
+      showToast("Login successful!");
+      renderGigs(); renderConversationList(); renderProfile(); renderAdmin(); renderEarnings();
+    } else {
+      showFieldError('loginEmail', 'Invalid email or password');
+      showFieldError('loginPassword', 'Invalid email or password');
+    }
+  }
+  
+  function doSignup() {
+    clearSignupErrors();
+    let name = document.getElementById("signupName").value.trim();
+    let email = document.getElementById("signupEmail").value.trim();
+    let password = document.getElementById("signupPassword").value.trim();
+    let refCode = document.getElementById("signupRefCode").value.trim();
+    let hasError = false;
+    
+    if (!name) {
+      showFieldError('signupName', 'Full name is required');
+      hasError = true;
+    }
+    if (!email) {
+      showFieldError('signupEmail', 'Email is required');
+      hasError = true;
+    } else if (!validateEmail(email)) {
+      showFieldError('signupEmail', 'Enter a valid email (e.g., name@example.com)');
+      hasError = true;
+    } else if (users.find(u => u.email === email)) {
+      showFieldError('signupEmail', 'Email already registered');
+      hasError = true;
+    }
+    if (!password) {
+      showFieldError('signupPassword', 'Password is required');
+      hasError = true;
+    } else if (password.length < 6) {
+      showFieldError('signupPassword', 'Password must be at least 6 characters');
+      hasError = true;
+    }
+    if (hasError) return;
+    
+    let newUser = {
+      id: "u" + Date.now(),
+      name: name,
+      email: email,
+      password: password,
+      joined: new Date().toLocaleDateString(),
+      wallet: 0,
+      subscription: false
+    };
+    if (refCode) {
+      let referrer = users.find(u => ("AIZY" + u.email.slice(-6)) === refCode);
+      if (referrer) {
+        referrer.wallet += 50;
+        newUser.wallet += 50;
+        showToast("Referral applied! You got ₹50.");
+        localStorage.setItem("aizy_users", JSON.stringify(users));
+      } else {
+        showFieldError('signupRefCode', 'Invalid referral code');
+        return;
+      }
+    }
+    users.push(newUser);
+    localStorage.setItem("aizy_users", JSON.stringify(users));
+    loggedInUser = newUser;
+    localStorage.setItem("aizy_user", JSON.stringify(loggedInUser));
+    closeModal();
+    updateNav();
+    showToast("Account created! You are now logged in.");
+    renderGigs(); renderConversationList(); renderProfile(); renderAdmin(); renderEarnings();
+  }
+  
+  function updateNav() {
+    let navDiv = document.getElementById("navAuth");
+    if (loggedInUser) {
+      navDiv.innerHTML = `<button class="btn-outline" onclick="logout()">Logout</button>`;
+      let adminLink = document.getElementById("adminLink");
+      if (loggedInUser.email === "admin@aizy.com") adminLink.style.display = "block";
+      else adminLink.style.display = "none";
+    } else {
+      navDiv.innerHTML = `<button class="btn-outline" onclick="openAuthModal()">Login</button>`;
+      document.getElementById("adminLink").style.display = "none";
+    }
+  }
+  function logout() { loggedInUser = null; localStorage.removeItem("aizy_user"); updateNav(); showPage("home"); showToast("Logged out"); }
+  
+  function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  window.addEventListener('scroll', function() { let btn = document.getElementById('scrollTopBtn'); if (window.scrollY > 300) btn.style.display = 'flex'; else btn.style.display = 'none'; });
+  
+  function showPage(page) {
+    if (pageHistory[pageHistory.length - 1] !== page) pageHistory.push(page);
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    document.getElementById(page + "Page").classList.add("active");
+    if (page === "browse") renderGigs();
+    if (page === "messages") { renderConversationList(); if (currentChat) renderMessages(currentChat); }
+    if (page === "profile") renderProfile();
+    if (page === "admin") renderAdmin();
+    if (page === "earn") renderEarnings();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById("backArrow").style.display = page === "home" ? "none" : "flex";
+  }
+  function goBack() { if (pageHistory.length > 1) { pageHistory.pop(); showPage(pageHistory[pageHistory.length - 1]); } else showPage("home"); }
+  window.showPage = showPage; window.goBack = goBack; window.scrollToTop = scrollToTop;
+  
+  function renderGigs() {
+    let search = document.getElementById("searchInput")?.value.toLowerCase() || "";
+    let filtered = gigs.filter(g => g.title.toLowerCase().includes(search));
+    let featuredFirst = [...filtered].sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+    document.getElementById("gigsGrid").innerHTML = featuredFirst.map(g => `
+      <div class="gig-card">
+        <div class="gig-img">${g.emoji}</div>
+        <div><strong>${g.title}</strong> <span class="ai-badge">AI</span>${g.featured ? ' <span class="featured-badge">⭐ Featured</span>' : ''}</div>
+        <div class="gig-price">₹${g.price}</div>
+        <div><button class="btn-outline" onclick="openChatWith('${g.sellerId}','${g.seller}')">💬 Chat</button> <button class="btn-primary" onclick="buyGig(${g.id})">Buy</button></div>
+      </div>`).join('');
+  }
+  
+  // ---------- REAL UPI PAYMENT ----------
+  function buyGig(id) {
+    if (!loggedInUser) { openAuthModal(); return; }
+    let gig = gigs.find(g => g.id === id);
+    pendingGig = gig;
+    let qrUrl = getQrCodeUrl(UPI_ID, gig.price, `Payment for ${gig.title}`);
+    document.getElementById("qrCodeImage").src = qrUrl;
+    document.getElementById("paymentModal").style.display = "flex";
+  }
+  
+  function openUpiApp() {
+    if (!pendingGig) return;
+    let amount = pendingGig.price;
+    let orderId = "ORD" + Date.now();
+    let note = `Payment for ${pendingGig.title} - ${orderId}`;
+    let upiUrl = `upi://pay?pa=${UPI_ID}&pn=${encodeURIComponent(UPI_NAME)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}&tid=${orderId}`;
+    window.location.href = upiUrl;
+    showToast("Opening UPI app... After payment, click 'I have paid' button.");
+  }
+  
+  function closePaymentModal() {
+    document.getElementById("paymentModal").style.display = "none";
+    pendingGig = null;
+  }
+  
+  function confirmPaymentAfterScan() {
+    if (!pendingGig || !loggedInUser) {
+      showToast("No pending payment");
+      closePaymentModal();
+      return;
+    }
+    let amount = pendingGig.price;
+    if (pendingGig.title === "Monthly Subscription") {
+      subscriptions[loggedInUser.id] = { active: true, expiry: Date.now() + 30 * 86400000 };
+      localStorage.setItem("aizy_subscriptions", JSON.stringify(subscriptions));
+      showToast("✅ Subscription activated! You can now post unlimited jobs.");
+      closePaymentModal();
+      renderProfile();
+      pendingGig = null;
+      return;
+    }
+    if (pendingGig.title === "Featured Gig Promotion") {
+      showToast("✅ Featured gig promotion activated! Your gig will appear at top.");
+      closePaymentModal();
+      pendingGig = null;
+      return;
+    }
+    orders.push({ id: Date.now(), userId: loggedInUser.id, gigId: pendingGig.id, amount: amount, status: "completed", date: new Date().toISOString() });
+    localStorage.setItem("aizy_orders", JSON.stringify(orders));
+    let platformEarn = amount * 0.1;
+    transactions.push({ id: Date.now(), type: "order", amount: amount, platformEarn: platformEarn, date: new Date().toISOString() });
+    localStorage.setItem("aizy_transactions", JSON.stringify(transactions));
+    showToast(`✅ Order confirmed! ₹${amount} paid. Seller will deliver.`);
+    closePaymentModal();
+    renderAdmin();
+    renderEarnings();
+    pendingGig = null;
+  }
+  
+  function promoteFeatured() {
+    if (!loggedInUser) { openAuthModal(); return; }
+    let amount = 199;
+    let qrUrl = getQrCodeUrl(UPI_ID, amount, "Featured Gig Promotion");
+    document.getElementById("qrCodeImage").src = qrUrl;
+    pendingGig = { id: null, title: "Featured Gig Promotion", price: amount };
+    document.getElementById("paymentModal").style.display = "flex";
+  }
+  
+  function subscribePlan() {
+    if (!loggedInUser) { openAuthModal(); return; }
+    let amount = 499;
+    let qrUrl = getQrCodeUrl(UPI_ID, amount, "Monthly Subscription");
+    document.getElementById("qrCodeImage").src = qrUrl;
+    pendingGig = { id: null, title: "Monthly Subscription", price: amount };
+    document.getElementById("paymentModal").style.display = "flex";
+  }
+  
+  function withdrawFunds() {
+    if (!loggedInUser) { openAuthModal(); return; }
+    let amount = prompt("Enter amount to withdraw (min ₹100):");
+    if (amount >= 100) { showToast(`Withdrawal request of ₹${amount} submitted. We will transfer to your bank within 2 days.`); }
+    else showToast("Minimum withdrawal ₹100");
+  }
+  
+  function copyReferralCode() { if (loggedInUser) { let code = "AIZY" + loggedInUser.email.slice(-6); navigator.clipboard.writeText(code); showToast("Code copied!"); } }
+  function shareWhatsApp() { if (loggedInUser) { let code = "AIZY" + loggedInUser.email.slice(-6); window.open(`https://wa.me/?text=Join%20AIzy%20with%20my%20code%20${code}%20and%20get%20₹50!%20${window.location.href}`, '_blank'); } }
+  function renderProfile() {
+    if (!loggedInUser) return;
+    document.getElementById("profileName").innerText = loggedInUser.name || "User";
+    document.getElementById("profileEmail").innerText = loggedInUser.email || "-";
+    document.getElementById("profileSince").innerText = loggedInUser.joined || "Today";
+    let sub = subscriptions[loggedInUser.id]?.active ? "Active" : "None";
+    document.getElementById("subscriptionStatus").innerText = sub;
+    document.getElementById("referralCodeDisplay").innerText = "AIZY" + loggedInUser.email.slice(-6);
+  }
+  function renderEarnings() {
+    if (!loggedInUser) return;
+    let userOrders = orders.filter(o => o.userId === loggedInUser.id);
+    let totalEarned = userOrders.reduce((s, o) => s + o.amount, 0);
+    document.getElementById("totalEarnedDisplay").innerText = `₹${totalEarned}`;
+    document.getElementById("walletBalance").innerText = `₹${loggedInUser.wallet || 0}`;
+  }
+  function editProfile() { let newName = prompt("Enter name:", loggedInUser.name); if (newName) { loggedInUser.name = newName; localStorage.setItem("aizy_user", JSON.stringify(loggedInUser)); renderProfile(); showToast("Profile updated!"); } }
+  function renderAdmin() {
+    if (!loggedInUser || loggedInUser.email !== "admin@aizy.com") return;
+    document.getElementById("totalUsers").innerText = users.length;
+    document.getElementById("totalOrders").innerText = orders.length;
+    let revenue = transactions.reduce((s, t) => s + t.platformEarn, 0);
+    document.getElementById("totalRevenue").innerText = `₹${revenue}`;
+    let activeSubs = Object.values(subscriptions).filter(s => s.active).length;
+    document.getElementById("activeSubs").innerText = activeSubs;
+    let txnsHtml = transactions.slice(-10).map(t => `<div>${new Date(t.date).toLocaleString()} - ₹${t.amount} (Platform: ₹${t.platformEarn})</div>`).join('');
+    document.getElementById("transactionsList").innerHTML = txnsHtml || "No transactions";
+  }
+  function aiGenerateDescription() {
+    let title = document.getElementById("jobTitle").value.trim();
+    if (title.length < 3) { showToast("Enter a job title first"); return; }
+    let desc = `Create a high-quality ${title} using AI tools. Fast delivery, professional results. Unlimited revisions.`;
+    document.getElementById("jobDesc").value = desc;
+    showToast("AI generated description!");
+  }
+  function postJob() {
+    if (!loggedInUser) { openAuthModal(); return; }
+    let sub = subscriptions[loggedInUser.id]?.active;
+    if (!sub) { showToast("Need subscription to post jobs. Subscribe for ₹499/month."); return; }
+    showToast("Job posted successfully!");
+  }
+  function openChatWith(sid, sname) {
+    if (!loggedInUser) { openAuthModal(); return; }
+    let key = [loggedInUser.id, sid].sort().join("_");
+    if (!chats[key]) chats[key] = [];
+    currentChat = key; document.getElementById("chatHeader").innerHTML = `Chat with ${sname}`;
+    renderMessages(key); document.querySelector(".chat-input-area").style.display = "flex"; showPage("messages");
+  }
+  function renderMessages(key) {
+    let msgs = chats[key] || []; let container = document.getElementById("chatMessages");
+    container.innerHTML = msgs.map(m => `<div class="message-bubble ${m.sender === loggedInUser?.id ? 'outgoing' : ''}">${m.text}<div style="font-size:10px">${new Date(m.time).toLocaleTimeString()}</div></div>`).join('');
+    container.scrollTop = container.scrollHeight;
+  }
+  function sendMessage() {
+    let input = document.getElementById("messageInput"); let text = input.value.trim();
+    if (!text || !currentChat || !loggedInUser) return;
+    if (!chats[currentChat]) chats[currentChat] = [];
+    chats[currentChat].push({ sender: loggedInUser.id, text: text, time: Date.now() });
+    localStorage.setItem("aizy_chats", JSON.stringify(chats));
+    renderMessages(currentChat);
+    input.value = "";
+    setTimeout(() => {
+      let reply = "Thanks for your message! I'll respond soon.";
+      chats[currentChat].push({ sender: "ai", text: reply, time: Date.now() });
+      localStorage.setItem("aizy_chats", JSON.stringify(chats));
+      renderMessages(currentChat);
+    }, 1000);
+  }
+  function renderConversationList() {
+    if (!loggedInUser) { document.getElementById("conversationList").innerHTML = "<div>Login to chat</div>"; return; }
+    let keys = Object.keys(chats).filter(k => k.includes(loggedInUser.id));
+    let html = keys.map(key => {
+      let other = key.split("_").find(id => id !== loggedInUser.id);
+      let name = other === "rahul" ? "AIzy Rahul" : "Seller";
+      return `<div class="conversation-item" onclick="openExistingChat('${key}','${name}')">${name}</div>`;
+    }).join('');
+    document.getElementById("conversationList").innerHTML = html || "<div>No chats yet</div>";
+  }
+  function openExistingChat(key, name) {
+    currentChat = key;
+    document.getElementById("chatHeader").innerHTML = `Chat with ${name}`;
+    renderMessages(key);
+    document.querySelector(".chat-input-area").style.display = "flex";
+  }
+  
+  // Visitor counter
+  async function updateVisitorCount() {
+    try {
+      let r = await fetch('https://api.countapi.xyz/hit/aizy_final/visits');
+      let d = await r.json();
+      document.getElementById('visitorCount').innerText = d.value;
+    } catch(e) {
+      document.getElementById('visitorCount').innerText = 'N/A';
+    }
+  }
+  updateVisitorCount();
+  
+  // Initialization
+  (function init() {
+    let saved = localStorage.getItem("aizy_user");
+    if (saved) {
+      try { loggedInUser = JSON.parse(saved); } catch(e) {}
+    }
+    updateNav();
+    renderGigs();
+    renderConversationList();
+    renderProfile();
+    renderAdmin();
+    renderEarnings();
+    showPage('home');
+  })();
+</script>
+</body>
+</html>
